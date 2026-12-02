@@ -1,10 +1,11 @@
 module github.com/lovemilk2333/syncthing4root_web
 
-go 1.27.3
+go 1.27.4
 
 require (
 	github.com/AdguardTeam/golibs v0.35.18
 	github.com/gin-gonic/gin v1.12.0
+	github.com/lovemilk2333/androiddns.go v0.0.0-20261202032848-71cb3fac6893
 	golang.org/x/crypto v0.58.0
 	golang.org/x/sys v0.49.0
 )
