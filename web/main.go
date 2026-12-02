@@ -18,7 +18,6 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"runtime"
 	"strconv"
 	"strings"
 	"sync"
@@ -738,10 +737,8 @@ func main() {
 
 	// Static Linux binaries running on Android cannot use /etc/resolv.conf.
 	// Install the dnsproxyd-backed resolver before any update request is made.
-	if runtime.GOOS == "android" && !androiddns.CGO_ENABLED {
-		if err := androiddns.ReplaceDNSResolver(false); err != nil {
-			fmt.Fprintf(os.Stderr, "failed to enable Android DNS Resolver: %v\n", err)
-		}
+	if err := androiddns.AutoReplace(); err != nil {
+		fmt.Fprintf(os.Stderr, "failed to enable Android DNS Resolver: %v\n", err)
 	}
 
 	// Logs are memory-only now; remove the old file-based log so an upgraded
