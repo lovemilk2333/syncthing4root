@@ -1,0 +1,28 @@
+#!/system/bin/sh
+
+# wait_for_data() {
+#     while [ ! -f "/data/system/packages.xml" ] || [ ! -d "/data/data" ]; do
+#         sleep 5
+#     done
+# }
+
+wait_for_storage_unlock() {
+    while [ "$(getprop sys.user.0.ce_available)" != "true" ]; do
+        sleep 5
+    done
+}
+
+boot_timeout=0
+until [ "$(getprop init.svc.bootanim)" = "stopped" ] || [ $boot_timeout -ge 60 ]; do
+    sleep 5
+    boot_timeout=$((boot_timeout + 5))
+done
+
+# wait_for_data
+wait_for_storage_unlock
+
+# Start the management UI. Syncthing is then started according to the autostart toggle.
+web_bin="@MODULE_DIR@/syncthing4root_webserver"
+if [ -f "$web_bin" ] && ! pgrep -f syncthing4root_webserver >/dev/null 2>&1; then
+    "$web_bin" --port 48344 --module-dir "@MODULE_DIR@" &
+fi

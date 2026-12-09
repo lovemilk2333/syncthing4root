@@ -31,7 +31,7 @@ echo "— compiling web server (ARM64)..."
 
 # copy module assets into staging
 echo "— copying module files..."
-cp module.prop customize.sh action.sh uninstall.sh README.md README.en.md LICENSE build/
+cp module.prop customize.sh action.sh uninstall.sh startup_service.sh.template README.md README.en.md LICENSE build/
 cp -r META-INF build/
 
 # create the zip from staging (everything in build/ goes in)

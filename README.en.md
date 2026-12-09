@@ -26,7 +26,7 @@ Tap the module manager's **Action button (>)**: the backend starts automatically
 | 🔑 Account | Change the management login username / password |
 | 📜 Logs | Switch between Syncthing output / web server / state-change logs; everything is kept in in-memory ring buffers, never on disk; state changes include an ISO timestamp and the reason; retained lines are configurable (default 128) |
 | 🔄 Check & Update Syncthing | Check for and install the latest Syncthing |
-| 🌐 DNS Resolver | Configure DNS used by update checks (auto-detected LAN DNS / fixed IP / DoH / DoT); auto mode ignores non-LAN DNS; system DNS is discovered through `github.com/AdguardTeam/golibs/netutil/sysresolv`, then Android-specific probes; fixes DNS failures in Android root processes |
+| 🌐 DNS Resolver | Configure DNS used by update checks (Android system DNS / fixed IP / DoH / DoT); when left empty, Android's `dnsproxyd` supplies the active network's system DNS, with DoH/DoT fallback |
 
 Default address: `https://127.0.0.1:48344/ui/` (default credentials `admin` / `admin`)
 
@@ -64,8 +64,8 @@ All `/api/*` endpoints use HTTP Basic Auth. Default username `admin`, default pa
 | POST | `/api/autostart/enable` | Enable autostart |
 | POST | `/api/autostart/disable` | Disable autostart |
 | POST | `/api/update` | Update Syncthing to the latest version |
-| GET  | `/api/dns-config` | Read DNS resolver config + auto-detected DNS list (each entry marked LAN or not) |
-| POST | `/api/dns-config` | Save DNS config (empty = auto / IP / IP:port / DoH `https://` / DoT `tls://`) |
+| GET  | `/api/dns-config` | Read DNS resolver config |
+| POST | `/api/dns-config` | Save DNS config (empty = Android system DNS / IP / IP:port / DoH `https://` / DoT `tls://`) |
 | POST | `/api/account` | Update username and/or password in one request (current password required; empty fields mean unchanged) |
 | POST | `/api/change-password` | Change the login password (old password required) |
 | POST | `/api/change-username` | Change the login username (password required) |

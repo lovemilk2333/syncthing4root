@@ -299,68 +299,19 @@ fi
 # create home directory (syncthing --home)
 mkdir -p "$syncthing_data_dir/home"
 
-# create autostart service script in service.d
-ui_print "— creating autostart service script..."
-cat > "$service_dir/syncthing_service.sh" <<EOF
-#!/system/bin/sh
-
-wait_for_data() {
-    while [ ! -f "/data/system/packages.xml" ]; do
-        sleep 5
-    done
-}
-
-boot_timeout=0
-until [ "\$(getprop init.svc.bootanim)" = "stopped" ] || [ \$boot_timeout -ge 30 ]; do
-    sleep 5
-    boot_timeout=\$((boot_timeout + 5))
-done
-
-wait_for_data
-
-# wait for filesystem and unlock data
-sleep 30
-
-# start web server (management UI) — skip if already running (module service.sh
-# may have started it; on Magisk both this and service.sh execute at boot)
-web_bin="${module_dir}/syncthing4root_webserver"
-if [ -f "\$web_bin" ] && ! pgrep -f syncthing4root_webserver >/dev/null 2>&1; then
-    \$web_bin --port 48344 --module-dir "${module_dir}" &
+# Generate both startup entrypoints from one shared template.
+ui_print "— creating startup scripts..."
+template="$MODPATH/startup_service.sh.template"
+if [ ! -f "$template" ]; then
+  abort "startup service template not found"
 fi
-
-# Syncthing itself is started by the web server according to the autostart
-# toggle. Its output is kept in an in-memory ring buffer, never on disk.
-EOF
+escaped_module_dir=$(echo "$module_dir" | sed 's/[\\&|]/\\&/g')
+sed "s|@MODULE_DIR@|$escaped_module_dir|g" "$template" > "$service_dir/syncthing_service.sh"
 set_perm "$service_dir/syncthing_service.sh" 0 0 0755
 
-# also create service.sh inside module (works on APatch/KernelSU/Magisk)
-cat > "$MODPATH/service.sh" <<EOF
-#!/system/bin/sh
-
-wait_for_data() {
-    while [ ! -f "/data/system/packages.xml" ] || [ ! -d "/data/data" ]; do
-        sleep 5
-    done
-}
-
-boot_timeout=0
-until [ "\$(getprop init.svc.bootanim)" = "stopped" ] || [ \$boot_timeout -ge 60 ]; do
-    sleep 5
-    boot_timeout=\$((boot_timeout + 5))
-done
-
-wait_for_data
-
-# start web server (management UI) — skip if already running (service.d copy
-# may have started it; on Magisk both this and service.d execute at boot)
-web_bin="${module_dir}/syncthing4root_webserver"
-if [ -f "\$web_bin" ] && ! pgrep -f syncthing4root_webserver >/dev/null 2>&1; then
-    \$web_bin --port 48344 --module-dir "${module_dir}" &
-fi
-
-# Syncthing itself is started by the web server according to the autostart
-# toggle. Its output is kept in an in-memory ring buffer, never on disk.
-EOF
+# Also install service.sh inside the module for Magisk, KernelSU, and APatch.
+sed "s|@MODULE_DIR@|$escaped_module_dir|g" "$template" > "$MODPATH/service.sh"
+rm -f "$template"
 set_perm "$MODPATH/service.sh" 0 0 0755
 set_perm "$MODPATH/action.sh" 0 0 0755
 
